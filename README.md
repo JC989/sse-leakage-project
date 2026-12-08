@@ -110,7 +110,11 @@ The data generator and crypto helpers are building blocks. A complete experiment
 - Accuracy evaluation
 - An integration script
 
-Padding and weighted rewards for guessing sensitive keywords are later extensions.
+`SearchClient.build_index(private_records, padding_block_size=8)` rounds each
+nonempty result list up to a multiple of eight using encrypted dummy entries.
+`decrypt_ids()` removes the dummies, and missing keywords still return an empty
+list. Pass `--padding-block-size 8` to the experiment runner to enable padding.
+Omit the flag for the unpadded baseline. Adding weighted rewards is a later step.
 
 PIR and differential privacy are literature-review topics. They are not implemented by these files.
 
