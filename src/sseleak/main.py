@@ -22,7 +22,14 @@ def main():
     parser.add_argument("--data-dir", type=Path, required=True, help="Folder containing private.json, reference.json, and vocabulary.json")
     parser.add_argument("--query-seed", type=int, default=0, help="Seed that fixes the order of queries")
     parser.add_argument("--attack-seed", type=int, default=0, help="Seed for breaking ties between equally close guesses")
+    parser.add_argument(
+        "--padding-block-size",
+        type=int,
+        help="Round nonempty result lists up to a multiple of this size",
+    )
     args = parser.parse_args()
+    if args.padding_block_size is not None and args.padding_block_size < 1:
+        parser.error("--padding-block-size must be positive")
 
     try:
         private_data = load_json(args.data_dir / "private.json")
@@ -42,7 +49,9 @@ def main():
     print(f"Candidate keywords: {len(keywords)}")
     print("Client keys created.")
 
-    index = client.build_index(private_records)
+    index = client.build_index(
+        private_records, padding_block_size=args.padding_block_size
+    )
     queries = keywords[:]
     random.Random(args.query_seed).shuffle(queries)
 
@@ -51,7 +60,8 @@ def main():
     for keyword in queries:
         token = client.make_token(keyword)
         query_id = query_ids.setdefault(token, len(query_ids))
-        observed[query_id] = len(lookup(index, token))
+        encrypted_ids = lookup(index, token)
+        observed[query_id] = len(encrypted_ids)
         truth[query_id] = keyword
 
     result, baseline, tie_count = run_attack(observed, reference_records, keywords, len(private_records), truth, args.attack_seed)
