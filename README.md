@@ -1,12 +1,10 @@
 # What Can Encrypted Searches Reveal?
 
-A Python project investigating whether a server can guess search keywords from encrypted search result counts and separate reference data.
-
-We will compare guessing accuracy with and without padding and measure the extra storage and bandwidth.
+This Python project measures how accurately a server can infer search keywords from encrypted result counts and reference records. It compares independent frequency guessing with one-to-one Hungarian matching and measures the storage and bandwidth costs of padding.
 
 ## Setup
 
-Create and activate a virtual environment:
+From the repository root, create and activate a virtual environment.
 
 ```bash
 python3 -m venv .venv
@@ -14,121 +12,59 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The crypto module requires `cryptography`. Keep dependencies in `requirements.txt` and add `.venv/` to `.gitignore`.
-
 ## Generate the Data
 
-Place `generate.py` and `vocab.json` in the same folder. From that folder, run:
-
 ```bash
-python generate.py
+PYTHONPATH=src python -m sseleak.generate --out-dir data
 ```
 
-The script creates or overwrites:
+The generator uses the checked-in `src/sseleak/vocab.json` as input. It writes these files to the output directory.
 
 | File | Contents |
 |---|---|
 | `private.json` | 500 private records for the search system |
 | `reference.json` | 500 separately generated records for the attacker |
-| `vocabulary.json` | Candidate words, sampling weights and generation settings |
+| `vocabulary.json` | Candidate words, sampling weights, and generation settings |
 
-Each record contains 5–15 unique words. The private and reference collections use the same sampling distribution but different saved random seeds.
-
-Running the same code with the same settings reproduces the data.
-
-**Note:** `vocab.json` is the input vocabulary. `vocabulary.json` is a generated output. Keep the input file.
-
-## Data Format
-
-Each dataset contains metadata and a `records` field:
-
-```python
-import json
-
-with open("private.json") as file:
-    private_records = json.load(file)["records"]
-```
-
-Each record is a list of words. Its position in the list can serve as its record ID for the initial prototype.
-
-Sampling weights determine how likely words are to be selected. They are not the fraction of records containing each word.
-
-The attack calculates that fraction from the reference records:
-
-```text
-word occurrence rate =
-    number of reference records containing the word
-    / total number of reference records
-```
-
-Some vocabulary words may not appear in a collection. Their occurrence count is zero.
-
-## Cryptographic Helpers
-
-`crypto.py` provides:
-
-| Function | Purpose |
-|---|---|
-| `generate_master_key()` | Generates a random 32-byte master key |
-| `derive_keys(master_key)` | Derives separate token and encryption keys |
-| `make_token(token_key, keyword)` | Creates an HMAC-SHA256 search token |
-| `encrypt(encryption_key, plaintext, associated_data)` | Encrypts bytes using AES-GCM |
-| `decrypt(encryption_key, blob, associated_data)` | Authenticates and decrypts bytes |
-
-Normalize keywords consistently before creating tokens. The same keyword and token key produce the same token.
-
-Encryption uses a fresh random nonce and returns:
-
-```text
-nonce || ciphertext || authentication tag
-```
-
-Decryption requires the same encryption key and associated data. Associated data is authenticated but not encrypted.
-
-Keep secret keys on the client.
-
-## Planned Experiment
-
-1. Generate the private and reference collections.
-2. Build an encrypted index mapping search tokens to encrypted record IDs.
-3. Run searches and collect token/result-count pairs.
-4. Give the attack the reference records, candidate vocabulary, private record count and observed token/count pairs.
-5. Guess keywords by comparing occurrence rates.
-6. Score guesses against the true keywords in a separate evaluator.
-7. Repeat with padding and compare accuracy, storage and bandwidth.
-
-The guessing function must not receive secret keys, private records or the true token-to-keyword mapping.
-
-For the baseline experiment, query each candidate once. A fixed keyword guess then achieves accuracy of `1 / number_of_candidates`.
+Each record contains 5–15 unique words. The collections use the same sampling distribution and different saved seeds. The default gives words within each tier equal weights. Add `--zipf` to use inverse-rank weights within each tier while preserving the tier's total weight. Either setting is reproducible. Attack reference rates are measured from the generated records as the fraction containing each word.
 
 ## Current Scope
 
-The data generator and crypto helpers are building blocks. A complete experiment also needs:
+`SearchClient` derives separate HMAC-SHA256 token and AES-GCM encryption keys from a random master key. It encrypts each four-byte, big-endian record ID with a fresh nonce and authenticates the corresponding token as associated data. The server's `lookup(index, token)` returns encrypted postings, and `client.decrypt_ids(entries, token)` verifies the token binding and returns the real IDs.
 
-- Encrypted index construction and lookup
-- Keyword guessing
-- Accuracy evaluation
-- An integration script
+Optional padding rounds every nonempty posting list up to a multiple of the block size. Dummy entries use a reserved four-byte marker and have the same ciphertext length as real entries. Missing keywords return empty lists.
 
-`SearchClient.build_index(private_records, padding_block_size=8)` rounds each
-nonempty result list up to a multiple of eight using encrypted dummy entries.
-`decrypt_ids()` removes the dummies, and missing keywords still return an empty
-list. Pass `--padding-block-size 8` to the experiment runner to enable padding.
-Omit the flag for the unpadded baseline. Adding weighted rewards is a later step.
+The experiment queries each candidate once. Both attacks receive the observed response counts, reference records, candidate vocabulary, and private record count. When the padding block size is known and greater than one, the attacks estimate the rate of a nonempty result as `(count - block_size / 2) / private_record_count`. Empty results retain a rate of zero. Independent guessing chooses the nearest reference rate for each token, breaking ties with a seed. Hungarian matching minimizes the total absolute rate distance while assigning each candidate at most once. The evaluator scores both methods against the true keywords and reports the `1 / candidate_count` baseline.
 
-PIR and differential privacy are literature-review topics. They are not implemented by these files.
+Storage sums the byte lengths of all indexed tokens and encrypted postings. Query bandwidth sums all encrypted bytes returned by lookup, including repeated responses if a query repeats. The overhead metrics express the increase relative to the unpadded run. Both measurements count the encrypted payload, including AES-GCM nonces and tags.
+
+## Run the Experiment
+
+```bash
+PYTHONPATH=src python -m sseleak.main --data-dir data --padding-block-size 10 --ref-overlap 0.25
+```
+
+Omit `--padding-block-size` for unpadded results. The allowed reference overlaps are `0.0`, `0.25`, `0.5`, `0.75`, and `1.0`. The experiment rounds the requested fraction of private records to a whole record count and replaces that many randomly selected reference records with a seeded sample of private records. The reference collection keeps its original size. With the default equal-sized collections, full overlap makes the reference and private collections contain the same records.
+
+```bash
+PYTHONPATH=src python -m sseleak.main --data-dir data --sweep
+```
+
+The default sweep runs unpadded, 5, 10, 25, and 50 at all five overlap levels and attack seeds 0–4. Use `--padding-block-sizes none 5 25`, `--attack-seeds 0 1 2`, or `--ref-overlap 0.5` to select a subset. Use `--query-seed` to change the query order. The overlap sample is fixed across attack seeds.
+
+The default output directory is `results/`. Override it with `--results-dir`.
+
+- `padding_sweep.csv` has one row per padding, overlap, and attack seed combination, with both accuracies, the independent tie count, and measured bytes and overhead fractions.
+- `accuracy_vs_storage_overhead.png` and `accuracy_vs_bandwidth_overhead.png` show mean accuracy and one standard deviation across attack seeds for each overlap level.
+
+The checked-in sweep uses records generated with `--zipf`.
 
 ## Testing
 
-Before reporting results:
-
-- Confirm the expected record counts and no repeated words within a record.
-- Check encrypted lookup against known matches in a small dataset.
-- Verify encryption and decryption with matching keys and associated data.
-- Confirm that tampered encrypted data fails authentication.
-- Test scoring with deliberately correct and incorrect guesses.
-- Save dataset settings, random seeds, candidate count and baseline with each result.
+```bash
+PYTHONPATH=src pytest
+```
 
 ## Limitations
 
-The records are synthetic. Results describe this experimental setup, not measured privacy risks for real medical or business records.
+The records are synthetic. The results measure keyword recovery in this experimental setup.

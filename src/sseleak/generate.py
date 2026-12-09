@@ -1,49 +1,93 @@
-import json, math, random
-from collections import Counter
+import argparse
+import json
+import math
+import random
+from pathlib import Path
 
 SETTINGS = {
     "vocab_size": 200,
     "tiers": [
-        {"name": "common", "n_words": 10,  "tier_total": 0.7},
-        {"name": "medium", "n_words": 50,  "tier_total": 0.2},
-        {"name": "rare",   "n_words": 140, "tier_total": 0.1},
+        {"name": "common", "n_words": 10, "tier_total": 0.7},
+        {"name": "medium", "n_words": 50, "tier_total": 0.2},
+        {"name": "rare", "n_words": 140, "tier_total": 0.1},
     ],
-    "private": 500, 
+    "private": 500,
     "reference": 500,
-    "record_len_min": 5, "record_len_max": 15,
-    "private_seed": 5320, "reference_seed": 3197,
+    "record_len_min": 5,
+    "record_len_max": 15,
+    "private_seed": 5320,
+    "reference_seed": 3197,
 }
 
-with open("vocab.json") as f:
-    src = json.load(f)
-words = src["words"]; vocab_seed = src["metadata"]["vocab_seed"]
-assert len(words) == len(set(words)) == SETTINGS["vocab_size"]
-ranked = words[:]; random.Random(vocab_seed).shuffle(ranked)
-vocab, probs, tier_of = [], [], {}
-start = 0
 
-for t in SETTINGS["tiers"]:
-    tw = ranked[start:start+t["n_words"]]; start += t["n_words"]
-    for w in tw:
-        vocab.append(w); probs.append(t["tier_total"]/t["n_words"]); tier_of[w] = t["name"]
+def build_vocabulary(words, vocab_seed, zipf):
+    assert len(words) == len(set(words)) == SETTINGS["vocab_size"]
+    ranked = words[:]
+    random.Random(vocab_seed).shuffle(ranked)
+    vocabulary = []
+    start = 0
+    for tier in SETTINGS["tiers"]:
+        end = start + tier["n_words"]
+        tier_words = ranked[start:end]
+        start = end
+        if zipf:
+            rank_weights = [1 / rank for rank in range(1, len(tier_words) + 1)]
+            total_weight = sum(rank_weights)
+            weights = [tier["tier_total"] * weight / total_weight for weight in rank_weights]
+        else:
+            weights = [tier["tier_total"] / len(tier_words)] * len(tier_words)
+        vocabulary.extend(
+            {"word": word, "tier": tier["name"], "prob": weight}
+            for word, weight in zip(tier_words, weights)
+        )
+    return vocabulary
 
-def sample_unique(rng, k):
-    keys = [(math.log(1.0 - rng.random())/p, w) for w, p in zip(vocab, probs)]
+
+def sample_unique(rng, k, vocabulary):
+    keys = [
+        (math.log(1.0 - rng.random()) / entry["prob"], entry["word"])
+        for entry in vocabulary
+    ]
     keys.sort(reverse=True)
-    return [w for _, w in keys[:k]]
+    return [word for _, word in keys[:k]]
 
-def generate_records(seed, n):
-    rng = random.Random(seed); out = []
+
+def generate_records(seed, n, vocabulary):
+    rng = random.Random(seed)
+    records = []
     for _ in range(n):
         k = rng.randint(SETTINGS["record_len_min"], SETTINGS["record_len_max"])
-        out.append(sample_unique(rng, k))
-    return out
+        records.append(sample_unique(rng, k, vocabulary))
+    return records
 
-private = generate_records(SETTINGS["private_seed"], SETTINGS["private"])
-reference = generate_records(SETTINGS["reference_seed"], SETTINGS["reference"])
 
-def dump(p, o): json.dump(o, open(p, "w"), indent=2)
-dump("vocabulary.json", {"metadata":{"vocab_seed":vocab_seed,"settings":SETTINGS},
-     "words":[{"word":w,"tier":tier_of[w],"prob":p} for w,p in zip(vocab,probs)]})
-dump("private.json", {"metadata":{"dataset":"private","seed":SETTINGS["private_seed"],"vocab_seed":vocab_seed,"settings":SETTINGS},"records":private})
-dump("reference.json", {"metadata":{"dataset":"reference","seed":SETTINGS["reference_seed"],"vocab_seed":vocab_seed,"settings":SETTINGS},"records":reference})
+def dump(path, data):
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(data, file, indent=2)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Generate reproducible synthetic search records.")
+    parser.add_argument("--out-dir", type=Path, default=Path("."), help="Directory for generated JSON")
+    parser.add_argument("--zipf", action="store_true", help="Use inverse-rank weights within each tier")
+    args = parser.parse_args()
+
+    with Path(__file__).with_name("vocab.json").open(encoding="utf-8") as file:
+        source = json.load(file)
+    vocab_seed = source["metadata"]["vocab_seed"]
+    vocabulary = build_vocabulary(source["words"], vocab_seed, args.zipf)
+    settings = {**SETTINGS, "zipf": True} if args.zipf else SETTINGS
+    metadata = {"vocab_seed": vocab_seed, "settings": settings}
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    dump(args.out_dir / "vocabulary.json", {"metadata": metadata, "words": vocabulary})
+    for dataset in ("private", "reference"):
+        seed = SETTINGS[f"{dataset}_seed"]
+        dump(args.out_dir / f"{dataset}.json", {
+            "metadata": {"dataset": dataset, "seed": seed, **metadata},
+            "records": generate_records(seed, SETTINGS[dataset], vocabulary),
+        })
+
+
+if __name__ == "__main__":
+    main()
