@@ -85,28 +85,22 @@ The records are synthetic. The results measure keyword recovery in this experime
 
 <table align="center">
   <tr>
-    <td>
-      <table>
-        <tr>
-          <td align="center" width="25%"><a href="https://github.com/JC989"><img src="https://github.com/JC989.png?size=200" width="100" alt="JeanCarlo Chajon"></a></td>
-          <td align="center" width="25%"><a href="https://github.com/ditto-d"><img src="https://github.com/ditto-d.png?size=200" width="100" alt="ditto-d"></a></td>
-          <td align="center" width="25%"><a href="https://github.com/Darxware"><img src="https://github.com/Darxware.png?size=200" width="100" alt="Darxware"></a></td>
-          <td align="center" width="25%"><a href="https://github.com/isaia1a"><img src="https://github.com/isaia1a.png?size=200" width="100" alt="isaia1a"></a></td>
-        </tr>
-        <tr>
-          <td align="center"><b>JC989</b></td>
-          <td align="center"><b>ditto-d</b></td>
-          <td align="center"><b>Darxware</b></td>
-          <td align="center"><b>isaia1a</b></td>
-        </tr>
-        <tr>
-          <td align="center"><a href="https://github.com/JC989"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="JC989 on GitHub"></a></td>
-          <td align="center"><a href="https://github.com/ditto-d"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="ditto-d on GitHub"></a></td>
-          <td align="center"><a href="https://github.com/Darxware"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="Darxware on GitHub"></a></td>
-          <td align="center"><a href="https://github.com/isaia1a"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="isaia1a on GitHub"></a></td>
-        </tr>
-      </table>
-    </td>
+    <td align="center" width="25%"><a href="https://github.com/JC989"><img src="https://github.com/JC989.png?size=200" width="100" alt="JeanCarlo Chajon"></a></td>
+    <td align="center" width="25%"><a href="https://github.com/ditto-d"><img src="https://github.com/ditto-d.png?size=200" width="100" alt="ditto-d"></a></td>
+    <td align="center" width="25%"><a href="https://github.com/Darxware"><img src="https://github.com/Darxware.png?size=200" width="100" alt="Darxware"></a></td>
+    <td align="center" width="25%"><a href="https://github.com/isaia1a"><img src="https://github.com/isaia1a.png?size=200" width="100" alt="isaia1a"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>JC989</b></td>
+    <td align="center"><b>ditto-d</b></td>
+    <td align="center"><b>Darxware</b></td>
+    <td align="center"><b>isaia1a</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/JC989"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="JC989 on GitHub"></a></td>
+    <td align="center"><a href="https://github.com/ditto-d"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="ditto-d on GitHub"></a></td>
+    <td align="center"><a href="https://github.com/Darxware"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="Darxware on GitHub"></a></td>
+    <td align="center"><a href="https://github.com/isaia1a"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="isaia1a on GitHub"></a></td>
   </tr>
 </table>
 
