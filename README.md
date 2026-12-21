@@ -1,6 +1,18 @@
 # What Can Encrypted Searches Reveal?
 
+[![Contributors][contributors-shield]][contributors-url]
+[![License][license-shield]][license-url]
+
 This Python project measures how accurately a server can infer search keywords from encrypted result counts and reference records. It compares independent frequency guessing with one-to-one Hungarian matching and measures the storage and bandwidth costs of padding.
+
+## Tech Stack
+
+[![Python][Python]][Python-url]
+[![NumPy][NumPy]][NumPy-url]
+[![SciPy][SciPy]][SciPy-url]
+[![pandas][pandas]][pandas-url]
+[![Matplotlib][Matplotlib]][Matplotlib-url]
+[![pytest][pytest]][pytest-url]
 
 ## Setup
 
@@ -68,3 +80,50 @@ PYTHONPATH=src pytest
 ## Limitations
 
 The records are synthetic. The results measure keyword recovery in this experimental setup.
+
+## Team
+
+<table align="center">
+  <tr>
+    <td>
+      <table>
+        <tr>
+          <td align="center" width="25%"><a href="https://github.com/JC989"><img src="https://github.com/JC989.png?size=200" width="100" alt="JeanCarlo Chajon"></a></td>
+          <td align="center" width="25%"><a href="https://github.com/ditto-d"><img src="https://github.com/ditto-d.png?size=200" width="100" alt="ditto-d"></a></td>
+          <td align="center" width="25%"><a href="https://github.com/Darxware"><img src="https://github.com/Darxware.png?size=200" width="100" alt="Darxware"></a></td>
+          <td align="center" width="25%"><a href="https://github.com/isaia1a"><img src="https://github.com/isaia1a.png?size=200" width="100" alt="isaia1a"></a></td>
+        </tr>
+        <tr>
+          <td align="center"><b>JC989</b></td>
+          <td align="center"><b>ditto-d</b></td>
+          <td align="center"><b>Darxware</b></td>
+          <td align="center"><b>isaia1a</b></td>
+        </tr>
+        <tr>
+          <td align="center"><a href="https://github.com/JC989"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="JC989 on GitHub"></a></td>
+          <td align="center"><a href="https://github.com/ditto-d"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="ditto-d on GitHub"></a></td>
+          <td align="center"><a href="https://github.com/Darxware"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="Darxware on GitHub"></a></td>
+          <td align="center"><a href="https://github.com/isaia1a"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white" alt="isaia1a on GitHub"></a></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- MARKDOWN LINKS & IMAGES -->
+[contributors-shield]: https://img.shields.io/badge/contributors-4-blue.svg?style=for-the-badge
+[contributors-url]: https://github.com/JC989/sse-leakage-project/graphs/contributors
+[license-shield]: https://img.shields.io/github/license/JC989/sse-leakage-project.svg?style=for-the-badge
+[license-url]: https://github.com/JC989/sse-leakage-project/blob/main/LICENSE
+[Python]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
+[Python-url]: https://www.python.org/
+[NumPy]: https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white
+[NumPy-url]: https://numpy.org/
+[SciPy]: https://img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white
+[SciPy-url]: https://scipy.org/
+[pandas]: https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white
+[pandas-url]: https://pandas.pydata.org/
+[Matplotlib]: https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge&logo=python&logoColor=white
+[Matplotlib-url]: https://matplotlib.org/
+[pytest]: https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white
+[pytest-url]: https://pytest.org/
