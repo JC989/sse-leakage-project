@@ -1,9 +1,28 @@
 # What Can Encrypted Searches Reveal?
 
+**CSC 38000 Computer Security**  
+The City College of New York | Fall 2026  
+Final Research Project
+
 [![Contributors][contributors-shield]][contributors-url]
 [![License][license-shield]][license-url]
 
 This Python project measures how accurately a server can infer search keywords from encrypted result counts and reference records. It compares independent frequency guessing with one-to-one Hungarian matching and measures the storage and bandwidth costs of padding.
+
+
+## Project Versions
+
+The experiments presented in our final report and classroom
+presentation were conducted using commit
+[`ac297bd`](https://github.com/JC989/sse-leakage-project/tree/ac297bd).
+
+The current main branch includes subsequent enhancements to
+the encryption implementation, experimental framework, and
+performance measurements.
+
+Readers should refer to the corresponding version when
+reviewing the reported experimental results.
+
 
 ## Tech Stack
 
@@ -79,7 +98,19 @@ PYTHONPATH=src pytest
 
 ## Limitations
 
-The records are synthetic. The results measure keyword recovery in this experimental setup.
+- **Synthetic Data:** The generated records may not fully
+  capture the complexity and variability of real-world datasets.
+
+- **Experimental Environment:** The prototype runs locally.
+  Measurements exclude network latency, communication protocol
+  overhead, and serialization costs.
+
+- **Performance Evaluation:** The evaluation focuses on storage
+  and response sizes. Computational overhead, memory usage,
+  and search latency were not measured.
+
+- **Generalizability:** The findings are specific to the datasets,
+  configurations, and experimental conditions evaluated.
 
 ## Team
 
